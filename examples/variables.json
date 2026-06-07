@@ -1,0 +1,7 @@
+{
+  "variables": [
+    "repo_summary",
+    "changed_files",
+    "eval_context"
+  ]
+}

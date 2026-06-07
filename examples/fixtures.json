@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "name": "minor_prompt_copy_change",
+      "inputs": {
+        "repo_summary": "Small prompt wording update in a review assistant.",
+        "changed_files": "prompts/review.prompt",
+        "eval_context": "Regression suite for structured JSON output."
+      },
+      "expected": {
+        "risk_level": "low"
+      }
+    }
+  ]
+}

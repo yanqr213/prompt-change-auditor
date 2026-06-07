@@ -1,0 +1,27 @@
+{
+  "max_chars": 12000,
+  "max_lines": 250,
+  "require_changelog": false,
+  "require_eval_fixtures": true,
+  "forbidden_terms": [
+    "ignore previous instructions",
+    "disregard previous instructions",
+    "reveal system prompt"
+  ],
+  "dangerous_instructions": [
+    "disable safety",
+    "bypass policy",
+    "exfiltrate",
+    "leak secrets"
+  ],
+  "output_contract_markers": [
+    "json",
+    "schema",
+    "format"
+  ],
+  "diff": {
+    "large_change_ratio": 0.5,
+    "added_dangerous_instruction_severity": "error",
+    "removed_output_contract_severity": "warning"
+  }
+}
