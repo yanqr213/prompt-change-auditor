@@ -21,3 +21,5 @@ jobs:
         run: python -m pytest
       - name: Example audit
         run: prompt-change-auditor examples/prompts_new --old examples/prompts_old --rules examples/rules.json --variables examples/variables.json --fixtures examples/fixtures.json --format json --output reports/audit.json
+      - name: SARIF smoke
+        run: prompt-change-auditor examples/prompts_new --old examples/prompts_old --rules examples/rules.json --variables examples/variables.json --fixtures examples/fixtures.json --format sarif --output reports/prompt-audit.sarif

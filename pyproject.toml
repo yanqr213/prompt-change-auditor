@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prompt-change-auditor"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline CLI for auditing prompt change risk."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -27,6 +27,10 @@ classifiers = [
   "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/yanqr213/prompt-change-auditor"
+Issues = "https://github.com/yanqr213/prompt-change-auditor/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]

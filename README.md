@@ -10,7 +10,7 @@
 - 比较旧版和新版 prompt，识别输出格式契约变化、危险指令引入、大幅改写和文件增删。
 - 在 CI 中阻止高风险 prompt 变更。
 - 扫描 system prompt、agent instruction、eval prompt 中的禁止词、危险指令、疑似 secret 和 PII。
-- 为 prompt/eval 团队生成 Markdown、JSON 或 JUnit 报告，方便代码评审、归档和 CI 展示。
+- 为 prompt/eval 团队生成 Markdown、JSON、JUnit 或 SARIF 报告，方便代码评审、归档、CI 展示和 GitHub Code Scanning。
 
 ## 快速开始
 
@@ -32,6 +32,12 @@ prompt-change-auditor examples/prompts_new \
 
 ```bash
 prompt-change-auditor path/to/prompts --format json --output reports/audit.json
+```
+
+输出 SARIF：
+
+```bash
+prompt-change-auditor path/to/prompts --format sarif --output reports/prompt-audit.sarif
 ```
 
 在 CI 中失败：
@@ -140,6 +146,21 @@ prompt-change-auditor examples/prompts_new \
   --check error
 ```
 
+上传 SARIF 到 GitHub Code Scanning：
+
+```yaml
+- run: |
+    prompt-change-auditor prompts \
+      --old prompts.previous \
+      --rules prompt-audit-rules.json \
+      --variables prompt-variables.json \
+      --format sarif \
+      --output reports/prompt-audit.sarif
+- uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: reports/prompt-audit.sarif
+```
+
 ## 输出示例
 
 Markdown 报告：
@@ -180,6 +201,8 @@ JSON 报告：
 ```
 
 JUnit 输出可被多数 CI 测试报告插件读取。error finding 会渲染为 failure，warning 会写入 `system-out`，info 会渲染为 skipped。
+
+SARIF 输出遵循 2.1.0 结构，可被 GitHub Code Scanning 读取。报告中的 message 和 snippet 会经过同一套脱敏逻辑处理。
 
 如果报告写入 `--output`，父目录会自动创建。
 
@@ -229,7 +252,7 @@ It does not call remote models, does not require tokens, and does not upload pro
 - Compare old and new prompts for output contract changes, dangerous instruction additions, large rewrites, and file additions or removals.
 - Fail CI on risky prompt changes.
 - Scan prompts for forbidden terms, dangerous instructions, possible secrets, and possible PII.
-- Produce Markdown, JSON, or JUnit reports for review, archival, and CI dashboards.
+- Produce Markdown, JSON, JUnit, or SARIF reports for review, archival, CI dashboards, and GitHub Code Scanning.
 
 ### Quick Start
 
@@ -251,6 +274,12 @@ Scan current prompts without an old version:
 
 ```bash
 prompt-change-auditor path/to/prompts --format json --output reports/audit.json
+```
+
+Write SARIF:
+
+```bash
+prompt-change-auditor path/to/prompts --format sarif --output reports/prompt-audit.sarif
 ```
 
 Fail CI on warnings or errors:
@@ -359,6 +388,21 @@ prompt-change-auditor examples/prompts_new \
   --check error
 ```
 
+Upload SARIF to GitHub Code Scanning:
+
+```yaml
+- run: |
+    prompt-change-auditor prompts \
+      --old prompts.previous \
+      --rules prompt-audit-rules.json \
+      --variables prompt-variables.json \
+      --format sarif \
+      --output reports/prompt-audit.sarif
+- uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: reports/prompt-audit.sarif
+```
+
 ### Output Examples
 
 Markdown:
@@ -399,6 +443,8 @@ JSON:
 ```
 
 JUnit output is suitable for common CI test report consumers. Error findings become failures, warnings are written to `system-out`, and info findings are marked as skipped.
+
+SARIF output follows the 2.1.0 structure and can be consumed by GitHub Code Scanning. Messages and snippets are passed through the same redaction layer used by Markdown, JSON, and JUnit.
 
 When `--output` is used, parent directories are created automatically.
 

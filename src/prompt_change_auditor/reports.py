@@ -1,4 +1,4 @@
-"""Report rendering for Markdown, JSON, and JUnit XML."""
+"""Report rendering for Markdown, JSON, JUnit XML, and SARIF."""
 
 import json
 from dataclasses import asdict
@@ -35,6 +35,50 @@ def result_to_dict(result):
 
 def render_json(result):
     return json.dumps(result_to_dict(result), ensure_ascii=False, indent=2) + "\n"
+
+
+def render_sarif(result):
+    rules = {}
+    for finding in result.findings:
+        rules.setdefault(
+            finding.rule_id,
+            {
+                "id": finding.rule_id,
+                "name": finding.rule_id,
+                "shortDescription": {"text": finding.rule_id},
+                "fullDescription": {"text": _rule_description(finding)},
+                "help": {
+                    "text": "Review prompt changes, variables, output contracts, and eval fixtures before merging."
+                },
+                "defaultConfiguration": {"level": _sarif_level(finding.severity)},
+                "properties": {
+                    "severity": finding.severity,
+                    "tool": "prompt-change-auditor",
+                },
+            },
+        )
+    payload = {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "prompt-change-auditor",
+                        "informationUri": "https://github.com/yanqr213/prompt-change-auditor",
+                        "rules": list(rules.values()),
+                    }
+                },
+                "results": [_finding_to_sarif(finding) for finding in result.findings],
+                "properties": {
+                    "target": result.target,
+                    "old_target": result.old_target,
+                    "summary": result.summary,
+                },
+            }
+        ],
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
 def render_markdown(result):
@@ -117,4 +161,42 @@ def render_report(result, report_format):
         return render_json(result)
     if report_format == "junit":
         return render_junit(result)
+    if report_format == "sarif":
+        return render_sarif(result)
     return render_markdown(result)
+
+
+def _finding_to_sarif(finding):
+    result = {
+        "ruleId": finding.rule_id,
+        "level": _sarif_level(finding.severity),
+        "message": {"text": redact_text(finding.message)},
+        "properties": {
+            "severity": finding.severity,
+            "rule_id": finding.rule_id,
+            "snippet": redact_text(finding.snippet),
+            "details": finding.details,
+        },
+    }
+    if finding.file_path:
+        result["locations"] = [
+            {
+                "physicalLocation": {
+                    "artifactLocation": {"uri": finding.file_path.replace("\\", "/")},
+                    "region": {"startLine": max(int(finding.line or 1), 1)},
+                }
+            }
+        ]
+    return result
+
+
+def _sarif_level(severity):
+    if severity == "error":
+        return "error"
+    if severity == "warning":
+        return "warning"
+    return "note"
+
+
+def _rule_description(finding):
+    return "Prompt audit finding with %s severity." % finding.severity

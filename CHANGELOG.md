@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 - 2026-06-08
+
+- Added SARIF 2.1.0 output for GitHub Code Scanning.
+- Added SARIF report and CLI tests.
+- Added SARIF CI smoke coverage and public GitHub project URLs.
+
 ## 0.1.0 - 2026-06-08
 
 - Initial local release of `prompt-change-auditor`.

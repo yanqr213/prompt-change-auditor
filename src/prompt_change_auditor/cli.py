@@ -20,7 +20,7 @@ def build_parser():
     parser.add_argument("--rules", help="JSON rules configuration.")
     parser.add_argument("--variables", help="JSON variable contract, either a list or {'variables': [...]}.")
     parser.add_argument("--fixtures", nargs="*", default=None, help="Eval fixture files or directories.")
-    parser.add_argument("--format", choices=("markdown", "json", "junit"), default="markdown", help="Report format.")
+    parser.add_argument("--format", choices=("markdown", "json", "junit", "sarif"), default="markdown", help="Report format.")
     parser.add_argument("--output", help="Write report to this path. Parent directories are created automatically.")
     parser.add_argument("--check", choices=("warning", "error"), help="Exit non-zero when findings meet this severity.")
     parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
